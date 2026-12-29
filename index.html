@@ -1,600 +1,79 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>꿈 재료 세로형 계산기 & 방송 위젯</title>
-  <style>
-    :root {
-      --bg-color: #f3f0ff;
-      --card-bg: rgba(255, 255, 255, 0.95);
-      --text-main: #2d3748;
-      --text-sub: #718096;
-      --border-color: #e2e8f0;
-      --shadow-color: rgba(147, 51, 234, 0.08);
-      --chroma-bg: transparent;
-      --accent-purple: #6b21a8;
-      --accent-bg: #f3e8ff;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-
-    body {
-      background: var(--bg-color);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 16px;
-      transition: background 0.2s ease;
-    }
-
-    /* 크로마키 활성화 모드 */
-    body.chroma-active {
-      background: var(--chroma-bg) !important;
-      padding: 8px;
-    }
-
-    body.chroma-active .main-container {
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-      background: #111827;
-      color: #ffffff;
-      border: 1px solid #374151;
-    }
-
-    body.chroma-active .dream-card,
-    body.chroma-active .result-card {
-      background: #1f2937;
-      border-color: #374151;
-      color: #ffffff;
-    }
-
-    body.chroma-active .dream-title,
-    body.chroma-active .result-header h2 {
-      color: #f3f4f6;
-    }
-
-    body.chroma-active .dream-recipe-tag,
-    body.chroma-active .input-header-guide {
-      color: #9ca3af;
-    }
-
-    body.chroma-active .slash-divider {
-      color: #6b7280;
-    }
-
-    body.chroma-active input[type="number"] {
-      background: #111827;
-      border-color: #4b5563;
-      color: #ffffff;
-    }
-
-    body.chroma-active .remain-badge {
-      background: rgba(168, 85, 247, 0.25);
-      color: #e9d5ff;
-    }
-
-    body.chroma-active .remain-badge.done {
-      background: rgba(16, 185, 129, 0.2);
-      color: #6ee7b7;
-    }
-
-    .top-bar {
-      width: 100%;
-      max-width: 390px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 12px;
-      background: var(--card-bg);
-      padding: 10px 14px;
-      border-radius: 10px;
-      box-shadow: 0 2px 8px var(--shadow-color);
-    }
-
-    .toolbar-group {
-      display: flex;
-      gap: 5px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .btn {
-      padding: 5px 9px;
-      font-size: 12px;
-      font-weight: 600;
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      background: #ffffff;
-      color: #4a5568;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      white-space: nowrap;
-    }
-
-    .btn:hover {
-      background: #f7fafc;
-    }
-
-    .btn-stack {
-      background: #f3e8ff;
-      color: #6b21a8;
-      border-color: #d8b4fe;
-    }
-
-    .btn-stack.active {
-      background: #6b21a8;
-      color: #ffffff;
-      border-color: #6b21a8;
-    }
-
-    .btn-chroma-green { background: #10b981; color: white; border: none; }
-    .btn-chroma-blue { background: #3b82f6; color: white; border: none; }
-    .btn-chroma-black { background: #1f2937; color: white; border: none; }
-
-    .main-container {
-      width: 100%;
-      max-width: 390px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      background: var(--card-bg);
-      padding: 14px;
-      border-radius: 14px;
-      box-shadow: 0 4px 16px var(--shadow-color);
-    }
-
-    .input-header-guide {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 4px 2px 4px;
-      font-size: 11px;
-      color: var(--text-sub);
-      font-weight: 600;
-    }
-
-    .vertical-layout {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    /* 세로 슬림 입력 카드 */
-    .dream-card {
-      background: #ffffff;
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      padding: 8px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .dream-info {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-    }
-
-    .dream-title-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .dream-title {
-      font-size: 13px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .remain-badge {
-      font-size: 10px;
-      font-weight: 700;
-      background: var(--accent-bg);
-      color: var(--accent-purple);
-      padding: 1px 6px;
-      border-radius: 10px;
-      white-space: nowrap;
-    }
-
-    .remain-badge.done {
-      background: #d1fae5;
-      color: #065f46;
-    }
-
-    .dream-recipe-tag {
-      font-size: 10px;
-      color: var(--text-sub);
-      font-weight: 500;
-      white-space: nowrap;
-    }
-
-    /* 제출 / 목표 입력 영역 */
-    .dream-input-group {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    .slash-divider {
-      font-size: 13px;
-      font-weight: 700;
-      color: #a0aec0;
-      user-select: none;
-    }
-
-    input[type="number"] {
-      width: 56px;
-      padding: 4px 5px;
-      font-size: 12px;
-      font-weight: 700;
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      text-align: right;
-    }
-
-    input[type="number"]:focus {
-      outline: none;
-      border-color: #805ad5;
-    }
-
-    /* 결과 영역 */
-    .result-card {
-      background: #ffffff;
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 4px;
-    }
-
-    .result-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .result-header h2 {
-      font-size: 14px;
-      font-weight: 700;
-      color: #4c1d95;
-    }
-
-    .total-badge {
-      font-size: 11px;
-      font-weight: 600;
-      background: #f3e8ff;
-      color: #6b21a8;
-      padding: 2px 8px;
-      border-radius: 12px;
-    }
-
-    /* 세로(1열) 일자 배치 */
-    .material-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .material-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 7px 12px;
-      border-radius: 7px;
-      border: 1px solid var(--border-color);
-    }
-
-    .mat-orange { background: #fffaf0; border-color: #feebc8; }
-    .mat-green { background: #f0fff4; border-color: #c6f6d5; }
-    .mat-blue { background: #ebf8ff; border-color: #bee3f8; }
-    .mat-red { background: #fff5f5; border-color: #fed7d7; }
-
-    body.chroma-active .mat-orange { background: rgba(221, 107, 32, 0.15); border-color: #dd6b20; }
-    body.chroma-active .mat-green { background: rgba(56, 161, 105, 0.15); border-color: #38a169; }
-    body.chroma-active .mat-blue { background: rgba(49, 130, 206, 0.15); border-color: #3182ce; }
-    body.chroma-active .mat-red { background: rgba(229, 62, 62, 0.15); border-color: #e53e3e; }
-
-    .mat-name {
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .mat-orange .mat-name { color: #dd6b20; }
-    .mat-green .mat-name { color: #38a169; }
-    .mat-blue .mat-name { color: #3182ce; }
-    .mat-red .mat-name { color: #e53e3e; }
-
-    body.chroma-active .mat-orange .mat-name { color: #fbd38d; }
-    body.chroma-active .mat-green .mat-name { color: #9ae6b4; }
-    body.chroma-active .mat-blue .mat-name { color: #90cdf4; }
-    body.chroma-active .mat-red .mat-name { color: #feb2b2; }
-
-    .mat-count {
-      font-size: 14px;
-      font-weight: 800;
-      text-align: right;
-    }
-
-    .hide { display: none !important; }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1:1 스피드 오목 대결</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div class="app-container">
+    <header class="header">
+      <h1>⚫⚪ 1:1 스피드 오목</h1>
+      <div id="room-badge" class="room-badge hidden">
+        방 코드: <span id="display-room-code"></span>
+        <button id="copy-link-btn" class="btn-small">초대 링크 복사</button>
+      </div>
+    </header>
 
-  <div class="top-bar">
-    <div class="toolbar-group">
-      <span style="font-size: 12px; font-weight: 700;">배경:</span>
-      <button class="btn btn-chroma-green" onclick="setChroma('#00FF00')">그린</button>
-      <button class="btn btn-chroma-blue" onclick="setChroma('#0000FF')">블루</button>
-      <button class="btn btn-chroma-black" onclick="setChroma('#000000')">블랙</button>
-      <button class="btn" onclick="resetChroma()">기본</button>
-    </div>
-    <div class="toolbar-group">
-      <button class="btn btn-stack" id="toggleStackBtn" onclick="toggleStackMode()">표기: 개</button>
-      <button class="btn" id="toggleInputsBtn" onclick="toggleInputs()">입력창 숨기기</button>
-      <button class="btn" onclick="resetAll()">초기화</button>
-    </div>
+    <section id="lobby-screen" class="card">
+      <div class="input-group">
+        <label for="nickname-input">닉네임</label>
+        <input type="text" id="nickname-input" placeholder="닉네임 입력 (예: 스트리머 / 도전자)" maxlength="12" />
+      </div>
+
+      <div class="lobby-grid">
+        <div class="lobby-box">
+          <h2>방 만들기 (방장)</h2>
+          <div class="input-group">
+            <label for="host-time">방장 턴 제한시간 (초)</label>
+            <input type="number" id="host-time" value="10" min="3" max="60" />
+          </div>
+          <div class="input-group">
+            <label for="guest-time">도전자 턴 제한시간 (초)</label>
+            <input type="number" id="guest-time" value="15" min="3" max="60" />
+          </div>
+          <button id="create-room-btn" class="btn-primary">방 생성하기</button>
+        </div>
+
+        <div class="lobby-box">
+          <h2>방 입장하기 (도전자)</h2>
+          <div class="input-group">
+            <label for="room-code-input">방 코드 (5자리)</label>
+            <input type="text" id="room-code-input" placeholder="예: A7K2P" maxlength="5" />
+          </div>
+          <button id="join-room-btn" class="btn-secondary">입장하기</button>
+        </div>
+      </div>
+      <p id="lobby-msg" class="status-msg"></p>
+    </section>
+
+    <section id="game-screen" class="game-layout hidden">
+      <div id="player1-card" class="player-card">
+        <div class="stone-icon black"></div>
+        <h3 id="p1-name">대기 중...</h3>
+        <div class="timer-box">남은 시간: <span id="p1-timer">--</span>초</div>
+        <div class="win-count">승리: <span id="p1-wins">0</span>승</div>
+      </div>
+
+      <div class="board-wrapper">
+        <div id="turn-banner" class="turn-banner">상대방 입장을 기다리는 중...</div>
+        <canvas id="omok-board" width="560" height="560"></canvas>
+        <div class="game-controls">
+          <button id="restart-btn" class="btn-primary hidden">다음 판 시작 (공수 교대)</button>
+          <button id="leave-btn" class="btn-danger">방 나가기</button>
+        </div>
+      </div>
+
+      <div id="player2-card" class="player-card">
+        <div class="stone-icon white"></div>
+        <h3 id="p2-name">도전자 대기 중...</h3>
+        <div class="timer-box">남은 시간: <span id="p2-timer">--</span>초</div>
+        <div class="win-count">승리: <span id="p2-wins">0</span>승</div>
+      </div>
+    </section>
   </div>
 
-  <div class="main-container">
-    <div class="vertical-layout" id="inputGrid">
-      <div class="input-header-guide">
-        <span>꿈 종류 및 남은 수량</span>
-        <span style="padding-right: 10px;">제출한 양 / 총 필요량</span>
-      </div>
-
-      <!-- 행복꿈 -->
-      <div class="dream-card">
-        <div class="dream-info">
-          <div class="dream-title-row">
-            <span class="dream-title">☀️ 행복꿈</span>
-            <span class="remain-badge" id="rem_happy">남음 0</span>
-          </div>
-          <span class="dream-recipe-tag">행복 4 · 여유 2 · 용기 2</span>
-        </div>
-        <div class="dream-input-group">
-          <input type="number" id="sub_happy" value="0" min="0" placeholder="제출" title="제출한 양" oninput="calculate()">
-          <span class="slash-divider">/</span>
-          <input type="number" id="req_happy" value="0" min="0" placeholder="필요" title="총 필요한 양" oninput="calculate()">
-        </div>
-      </div>
-
-      <!-- 공포꿈 -->
-      <div class="dream-card">
-        <div class="dream-info">
-          <div class="dream-title-row">
-            <span class="dream-title">👻 공포꿈</span>
-            <span class="remain-badge" id="rem_fear">남음 0</span>
-          </div>
-          <span class="dream-recipe-tag">여유 4 · 모험 2 · 용기 6</span>
-        </div>
-        <div class="dream-input-group">
-          <input type="number" id="sub_fear" value="0" min="0" placeholder="제출" title="제출한 양" oninput="calculate()">
-          <span class="slash-divider">/</span>
-          <input type="number" id="req_fear" value="0" min="0" placeholder="필요" title="총 필요한 양" oninput="calculate()">
-        </div>
-      </div>
-
-      <!-- 모험꿈 -->
-      <div class="dream-card">
-        <div class="dream-info">
-          <div class="dream-title-row">
-            <span class="dream-title">🧭 모험꿈</span>
-            <span class="remain-badge" id="rem_adventure">남음 0</span>
-          </div>
-          <span class="dream-recipe-tag">행복 2 · 모험 6 · 용기 2</span>
-        </div>
-        <div class="dream-input-group">
-          <input type="number" id="sub_adventure" value="0" min="0" placeholder="제출" title="제출한 양" oninput="calculate()">
-          <span class="slash-divider">/</span>
-          <input type="number" id="req_adventure" value="0" min="0" placeholder="필요" title="총 필요한 양" oninput="calculate()">
-        </div>
-      </div>
-
-      <!-- 환상꿈 -->
-      <div class="dream-card">
-        <div class="dream-info">
-          <div class="dream-title-row">
-            <span class="dream-title">👁️ 환상꿈</span>
-            <span class="remain-badge" id="rem_fantasy">남음 0</span>
-          </div>
-          <span class="dream-recipe-tag">행복 5 · 여유 3 · 용기 2</span>
-        </div>
-        <div class="dream-input-group">
-          <input type="number" id="sub_fantasy" value="0" min="0" placeholder="제출" title="제출한 양" oninput="calculate()">
-          <span class="slash-divider">/</span>
-          <input type="number" id="req_fantasy" value="0" min="0" placeholder="필요" title="총 필요한 양" oninput="calculate()">
-        </div>
-      </div>
-
-      <!-- 행운꿈 -->
-      <div class="dream-card">
-        <div class="dream-info">
-          <div class="dream-title-row">
-            <span class="dream-title">🍀 행운꿈</span>
-            <span class="remain-badge" id="rem_luck">남음 0</span>
-          </div>
-          <span class="dream-recipe-tag">행복 5 · 여유 1 · 모험 3 · 용기 6</span>
-        </div>
-        <div class="dream-input-group">
-          <input type="number" id="sub_luck" value="0" min="0" placeholder="제출" title="제출한 양" oninput="calculate()">
-          <span class="slash-divider">/</span>
-          <input type="number" id="req_luck" value="0" min="0" placeholder="필요" title="총 필요한 양" oninput="calculate()">
-        </div>
-      </div>
-
-      <!-- 완벽꿈 -->
-      <div class="dream-card">
-        <div class="dream-info">
-          <div class="dream-title-row">
-            <span class="dream-title">👑 완벽꿈</span>
-            <span class="remain-badge" id="rem_perfect">남음 0</span>
-          </div>
-          <span class="dream-recipe-tag">행복 10 · 여유 10 · 모험 10 · 용기 10</span>
-        </div>
-        <div class="dream-input-group">
-          <input type="number" id="sub_perfect" value="0" min="0" placeholder="제출" title="제출한 양" oninput="calculate()">
-          <span class="slash-divider">/</span>
-          <input type="number" id="req_perfect" value="0" min="0" placeholder="필요" title="총 필요한 양" oninput="calculate()">
-        </div>
-      </div>
-    </div>
-
-    <!-- 결과 영역 -->
-    <div class="result-card">
-      <div class="result-header">
-        <h2>💎 남은 필요 재료 총합</h2>
-        <span class="total-badge" id="totalDreamCount">남은 꿈 총 0개</span>
-      </div>
-
-      <div class="material-grid">
-        <div class="material-item mat-orange">
-          <span class="mat-name">행복</span>
-          <span class="mat-count" id="res_orange">0</span>
-        </div>
-
-        <div class="material-item mat-green">
-          <span class="mat-name">여유</span>
-          <span class="mat-count" id="res_green">0</span>
-        </div>
-
-        <div class="material-item mat-blue">
-          <span class="mat-name">모험</span>
-          <span class="mat-count" id="res_blue">0</span>
-        </div>
-
-        <div class="material-item mat-red">
-          <span class="mat-name">용기</span>
-          <span class="mat-count" id="res_red">0</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const RECIPES = {
-      happy:     { orange: 4, green: 2, blue: 0, red: 2 },
-      fear:      { orange: 0, green: 4, blue: 2, red: 6 },
-      adventure: { orange: 2, green: 0, blue: 6, red: 2 },
-      fantasy:   { orange: 5, green: 3, blue: 0, red: 2 },
-      luck:      { orange: 5, green: 1, blue: 3, red: 6 },
-      perfect:   { orange: 10, green: 10, blue: 10, red: 10 }
-    };
-
-    const DREAM_KEYS = ['happy', 'fear', 'adventure', 'fantasy', 'luck', 'perfect'];
-    const STACK_SIZE = 64;
-    let isStackMode = false;
-
-    function formatAmount(count) {
-      if (!isStackMode) {
-        return count.toLocaleString();
-      }
-      if (count === 0) {
-        return '0';
-      }
-      const stacks = Math.floor(count / STACK_SIZE);
-      const remainder = count % STACK_SIZE;
-
-      if (stacks > 0 && remainder > 0) {
-        return `${stacks.toLocaleString()}셋 ${remainder}개`;
-      } else if (stacks > 0) {
-        return `${stacks.toLocaleString()}셋`;
-      } else {
-        return `${remainder}개`;
-      }
-    }
-
-    function calculate() {
-      const getVal = (id) => Math.max(0, parseInt(document.getElementById(id).value) || 0);
-
-      let totalOrange = 0, totalGreen = 0, totalBlue = 0, totalRed = 0;
-      let totalRemainingDreams = 0;
-
-      DREAM_KEYS.forEach(key => {
-        const submitted = getVal('sub_' + key);
-        const required = getVal('req_' + key);
-        const remaining = Math.max(0, required - submitted);
-
-        const remBadge = document.getElementById('rem_' + key);
-        if (required > 0 && remaining === 0) {
-          remBadge.innerText = '완료';
-          remBadge.classList.add('done');
-        } else {
-          remBadge.innerText = '남음 ' + remaining.toLocaleString();
-          remBadge.classList.remove('done');
-        }
-
-        totalRemainingDreams += remaining;
-        totalOrange += remaining * RECIPES[key].orange;
-        totalGreen  += remaining * RECIPES[key].green;
-        totalBlue   += remaining * RECIPES[key].blue;
-        totalRed    += remaining * RECIPES[key].red;
-      });
-
-      document.getElementById('res_orange').innerText = formatAmount(totalOrange);
-      document.getElementById('res_green').innerText = formatAmount(totalGreen);
-      document.getElementById('res_blue').innerText = formatAmount(totalBlue);
-      document.getElementById('res_red').innerText = formatAmount(totalRed);
-      document.getElementById('totalDreamCount').innerText = '남은 꿈 총 ' + totalRemainingDreams.toLocaleString() + '개';
-    }
-
-    function toggleStackMode() {
-      isStackMode = !isStackMode;
-      const btn = document.getElementById('toggleStackBtn');
-      if (isStackMode) {
-        btn.innerText = '표기: 셋(64개)';
-        btn.classList.add('active');
-      } else {
-        btn.innerText = '표기: 개';
-        btn.classList.remove('active');
-      }
-      calculate();
-    }
-
-    function setChroma(color) {
-      document.body.style.setProperty('--chroma-bg', color);
-      document.body.classList.add('chroma-active');
-    }
-
-    function resetChroma() {
-      document.body.classList.remove('chroma-active');
-      document.body.style.removeProperty('--chroma-bg');
-    }
-
-    function toggleInputs() {
-      const grid = document.getElementById('inputGrid');
-      const btn = document.getElementById('toggleInputsBtn');
-      if (grid.classList.contains('hide')) {
-        grid.classList.remove('hide');
-        btn.innerText = '입력창 숨기기';
-      } else {
-        grid.classList.add('hide');
-        btn.innerText = '입력창 보이기';
-      }
-    }
-
-    function resetAll() {
-      DREAM_KEYS.forEach(key => {
-        document.getElementById('sub_' + key).value = 0;
-        document.getElementById('req_' + key).value = 0;
-      });
-      calculate();
-    }
-
-    calculate();
-  </script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
