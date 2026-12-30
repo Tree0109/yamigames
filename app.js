@@ -8,15 +8,14 @@ import {
   onValue
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-// TODO: Firebase 콘솔 > 프로젝트 설정 > 내 앱에서 복사한 값으로 교체하세요.
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
-  projectId: "YOUR_PROJECT",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "000000000000",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyBGKIBI-_9QI-nbXb8pevvdZzcdzxj9cvI",
+  authDomain: "kkomiyamigames-fede4.firebaseapp.com",
+  databaseURL: "https://kkomiyamigames-fede4-default-rtdb.firebaseio.com",
+  projectId: "kkomiyamigames-fede4",
+  storageBucket: "kkomiyamigames-fede4.firebasestorage.app",
+  messagingSenderId: "375803207691",
+  appId: "1:375803207691:web:31bc407b2b37cbd9e5270e"
 };
 
 const app = initializeApp(firebaseConfig);
